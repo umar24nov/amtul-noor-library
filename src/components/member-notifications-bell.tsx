@@ -153,22 +153,33 @@ export function MemberNotificationsBell({
       </PopoverPrimitive.Trigger>
 
       <PopoverPrimitive.Portal>
+        {/* A centred card on a phone needs a visible boundary; a tap on the
+            scrim is also an obvious way to dismiss it. Hidden from the laptop
+            popover, which stays anchored to the bell. */}
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] sm:hidden"
+          aria-hidden="true"
+        />
         <PopoverPrimitive.Content
           align="end"
           sideOffset={10}
           collisionPadding={12}
+          data-notification-popover=""
           aria-labelledby="member-notifications-title"
-          className="z-50 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl shadow-black/10 outline-none ring-1 ring-foreground/5 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          className="z-50 flex max-h-[calc(100dvh-2rem)] w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl shadow-black/15 outline-none ring-1 ring-foreground/5 sm:max-h-[min(32rem,calc(100dvh-4rem))] sm:w-[23rem] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
         >
           <header className="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-3.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
               <Bell className="size-[18px]" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span id="member-notifications-title" className="block text-sm font-semibold">
+              <span
+                id="member-notifications-title"
+                className="block text-sm font-semibold tracking-tight"
+              >
                 Notifications
               </span>
-              <span className="block text-[11px] text-muted-foreground">
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
                 {unread > 0 ? `${unread} unread message${unread === 1 ? "" : "s"}` : "You're all caught up"}
               </span>
             </span>
@@ -192,8 +203,8 @@ export function MemberNotificationsBell({
           </header>
 
           {items.length === 0 ? (
-            <div className="grid place-items-center gap-2 px-6 py-12 text-center">
-              <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+            <div className="grid place-items-center gap-2 px-6 py-10 text-center">
+              <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground ring-1 ring-border">
                 <Inbox className="size-5" aria-hidden="true" />
               </span>
               <p className="text-sm font-medium">Nothing here yet</p>
@@ -202,7 +213,7 @@ export function MemberNotificationsBell({
               </p>
             </div>
           ) : (
-            <ul className="max-h-[min(28rem,65dvh)] space-y-1 overflow-y-auto overscroll-contain p-2">
+            <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
               {items.map((item) => {
                 const style = STYLES[item.kind] ?? STYLES.GENERAL;
                 const Icon = style.icon;
@@ -212,7 +223,7 @@ export function MemberNotificationsBell({
                       href={item.href ?? "#"}
                       onClick={() => markRead(item)}
                       className={cn(
-                        "group relative flex items-start gap-3 rounded-xl p-3 outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring",
+                        "group relative flex touch-manipulation items-start gap-3 rounded-xl p-3 outline-none transition-colors hover:bg-muted/70 active:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring",
                         !item.readAt && "bg-primary/[0.04]",
                       )}
                     >
@@ -254,7 +265,7 @@ export function MemberNotificationsBell({
             </ul>
           )}
 
-          <footer className="border-t border-border bg-muted/20 px-4 py-2.5 text-[11px] text-muted-foreground">
+          <footer className="border-t border-border bg-muted/20 px-4 py-2.5 text-center text-[11px] text-muted-foreground">
             {readOnly ? "Staff preview · read only" : "Recent notifications are kept for 90 days."}
           </footer>
         </PopoverPrimitive.Content>

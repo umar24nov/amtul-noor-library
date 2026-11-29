@@ -66,6 +66,23 @@
   }
 }
 
+/* The notification panel stays anchored to the bell on larger screens, but on a
+   phone it reads better as a centred card. Radix writes the popper position
+   inline on its wrapper, so the override is scoped to this panel alone and kept
+   out of the component's class list. */
+@media (max-width: 639px) {
+  [data-radix-popper-content-wrapper]:has([data-notification-popover]) {
+    position: fixed !important;
+    inset: 0 !important;
+    display: grid !important;
+    min-width: 0 !important;
+    padding: 1rem !important;
+    place-items: center !important;
+    transform: none !important;
+    z-index: 60 !important;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
