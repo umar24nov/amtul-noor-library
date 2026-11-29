@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ShieldCheck, Settings, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { MemberDetailsEditor } from "../member-details";
 import { MemberEmailChange } from "../member-email-change";
 import { loadPortal } from "../portal-data";
@@ -31,11 +29,6 @@ export default async function MemberSettingsPage({
           eyebrow="Settings"
           title="Change your details"
           description="Correct the personal information we hold for you. Library-managed fields stay locked."
-          action={
-            <Button asChild variant="outline" size="sm" className="h-9 w-full sm:w-auto">
-              <Link href={`/pay/${token}/details`}>Back to My details</Link>
-            </Button>
-          }
         />
 
         <section className="max-w-3xl rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">

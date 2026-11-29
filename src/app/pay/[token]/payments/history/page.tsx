@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CheckCircle2, Download, Receipt } from "lucide-react";
 import { PaymentModeText, PaymentStatusBadge } from "@/components/status-badges";
 import { Button } from "@/components/ui/button";
@@ -34,14 +33,9 @@ export default async function MemberPaymentHistoryPage({
         title="Payment history"
         description="Every month on your record. Paid months have a receipt you can download at any time."
         action={
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              {count} {count === 1 ? "entry" : "entries"}
-            </span>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/pay/${token}/details`}>My details</Link>
-            </Button>
-          </div>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            {count} {count === 1 ? "entry" : "entries"}
+          </span>
         }
       />
 

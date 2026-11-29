@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowUpRight, LifeBuoy, Mail, MessageCircle, Phone } from "lucide-react";
 import { LIBRARY_EMAIL_URL, LIBRARY_PHONE_URL } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -32,14 +31,9 @@ export default async function MemberSupportPage({
           eyebrow="We are here"
           title="Help & support"
           description="Reach the library for help."
-          action={
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/pay/${token}/details`}>Back to my details</Link>
-          </Button>
-        }
-      />
+        />
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-w-4xl lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-start">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 max-w-3xl">
         <section className="relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-card to-card p-5 shadow-sm sm:p-6 dark:border-emerald-500/20 dark:from-emerald-500/10">
           <div className="absolute -bottom-12 -right-12 size-40 rounded-full bg-emerald-500/10 blur-3xl" aria-hidden="true" />
           <div className="relative">
@@ -73,21 +67,7 @@ export default async function MemberSupportPage({
             </div>
           </div>
         </section>
-
-        <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-          <Link
-            href={`/pay/${token}/details`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/20"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
-              <Mail className="size-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">Back to my details</span>
-            </span>
-          </Link>
-        </section>
-      </div>
+        </div>
       </div>
     </PortalShell>
   );
