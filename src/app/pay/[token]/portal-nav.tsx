@@ -211,17 +211,19 @@ export function PortalNav({
 
   const sidebar = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex items-center justify-between gap-2 border-b border-sidebar-border px-5 py-5">
+      <div className="border-b border-sidebar-border px-5 pb-4 pt-5">
         <Link
           href={homeHref}
           onClick={() => setOpen(false)}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/60"
+          className="flex items-center gap-3 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/60"
         >
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20">
             <BookOpen className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="font-heading block truncate text-[15px] font-semibold tracking-tight">
+            {/* The name gets the full sidebar width; the bell and theme switch sit
+                on their own row below so the title never has to truncate. */}
+            <span className="font-heading block text-[15px] font-semibold leading-snug tracking-tight">
               {LIBRARY_NAME}
             </span>
             <span className="mt-0.5 block text-[11px] uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
@@ -229,8 +231,10 @@ export function PortalNav({
             </span>
           </span>
         </Link>
-        {bell}
-        <ThemeToggle className="size-9 shrink-0" />
+        <div className="mt-4 flex items-center gap-2">
+          {bell}
+          <ThemeToggle className="size-9 shrink-0" />
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-5">
@@ -277,10 +281,12 @@ export function PortalNav({
             <BookOpen className="size-4" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="font-heading block truncate text-sm font-semibold">
+            {/* Wrap rather than clip: the bell and theme switch share this bar, so
+                a fixed one-line title would be cut off on narrow phones. */}
+            <span className="font-heading block text-balance text-sm font-semibold leading-tight">
               {LIBRARY_NAME}
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="hidden text-[10px] uppercase tracking-[0.16em] text-muted-foreground sm:block">
               Member portal
             </span>
           </span>
@@ -290,7 +296,9 @@ export function PortalNav({
 
         <ThemeToggle className="size-9 shrink-0" />
 
-        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+        {/* The ID is already on My details; only the bell needs to stay visible
+            when the top bar is tight on a small phone. */}
+        <span className="hidden shrink-0 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:block">
           {staffAllowed ? "Staff" : memberId}
         </span>
       </div>
