@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import {
@@ -80,6 +81,10 @@ export function MemberNotificationsBell({
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  // The panel only opens after hydration, so checking for `document` here cannot
+  // change the server-rendered HTML.
+  const canPortal = typeof document !== "undefined";
+
   // Server data is the source of truth. Only the read markers changed locally
   // are overlaid, so a revalidated list always wins without an effect.
   const items = useMemo(
@@ -152,16 +157,18 @@ export function MemberNotificationsBell({
         </Button>
       </PopoverPrimitive.Trigger>
 
-      <PopoverPrimitive.Portal>
-        {/* Radix portals with `asChild`, so the scrim and the panel have to
-            arrive as one child. `contents` keeps the wrapper out of layout. */}
-        <div className="contents">
+      {open && canPortal && createPortal(
+        <>
+          {/* Radix's Popover.Portal renders through an `asChild` div slot, which
+              rejects the scrim and panel as separate children. Portalling them
+              ourselves keeps the mobile card centred without that slot. */}
           {/* A centred card on a phone needs a visible boundary; a tap on the
               scrim is also an obvious way to dismiss it. Hidden from the laptop
               popover, which stays anchored to the bell. */}
           <div
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] sm:hidden"
             aria-hidden="true"
+            onClick={() => setOpen(false)}
           />
           <PopoverPrimitive.Content
             align="end"
@@ -272,8 +279,9 @@ export function MemberNotificationsBell({
               {readOnly ? "Staff preview · read only" : "Recent notifications are kept for 90 days."}
             </footer>
           </PopoverPrimitive.Content>
-        </div>
-      </PopoverPrimitive.Portal>
+        </>,
+        document.body,
+      )}
     </PopoverPrimitive.Root>
   );
 }
