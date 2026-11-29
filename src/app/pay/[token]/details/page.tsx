@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
@@ -9,7 +8,6 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { MemberStatusBadge } from "@/components/status-badges";
 import { formatDate, formatINR, formatMonth } from "@/lib/format";
 import { getFeeSummary, getSeatLabel, loadPortal } from "../portal-data";
@@ -114,12 +112,6 @@ export default async function MemberDetailsPage({
                 <dd className="mt-1 break-all font-mono font-medium">{summary.bank.ifsc}</dd>
               </div>
             </dl>
-
-            <div className="mt-4">
-              <Button asChild variant="outline" size="sm" className="h-9">
-                <Link href={`/pay/${token}/payments`}>Open payments</Link>
-              </Button>
-            </div>
           </div>
         </section>
       )}
