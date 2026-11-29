@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { MemberStatusBadge } from "@/components/status-badges";
 import { formatDate, formatINR, formatMonth } from "@/lib/format";
-import { PayFeesButton } from "../pay-fees-button";
 import { getFeeSummary, getSeatLabel, loadPortal } from "../portal-data";
 import { PortalGate, PortalShell } from "../portal-shell";
 import {
@@ -116,12 +115,7 @@ export default async function MemberDetailsPage({
               </div>
             </dl>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <PayFeesButton
-                amount={formatINR(summary.dueAmount)}
-                month={formatMonth(summary.dueMonth)}
-                bank={summary.bank}
-              />
+            <div className="mt-4">
               <Button asChild variant="outline" size="sm" className="h-9">
                 <Link href={`/pay/${token}/payments`}>Open payments</Link>
               </Button>
