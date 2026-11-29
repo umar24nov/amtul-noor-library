@@ -8,7 +8,8 @@ import { formatDate, parseInputDate } from "@/lib/format";
 import { getClientIp } from "@/lib/login-rate-limit";
 import { prisma } from "@/lib/prisma";
 import { siteOrigin } from "@/lib/site";
-import { storeAadhaarFile } from "@/lib/aadhaar-storage";
+import { storeAadhaarFile, type AadhaarSide } from "@/lib/aadhaar-storage";
+import { selectedAadhaarFiles } from "@/lib/aadhaar-upload";
 import { applicationSchema, fieldErrors } from "@/lib/validators";
 
 /**
@@ -109,19 +110,22 @@ export async function submitApplicationAction(
       );
     }
 
-    const front = formData.get("aadhaarFront");
-
-    if (!(front instanceof File) || front.size === 0) {
-      return errorState("Please attach a scan of your Aadhaar card.", {
-        aadhaarFront: "Upload your Aadhaar card",
-      });
+    const selection = selectedAadhaarFiles(formData);
+    if (!selection.ok) {
+      return errorState(selection.message, { aadhaarScans: selection.fieldMessage });
     }
 
-    const storedFront = await storeAadhaarFile(front, "front");
-    if (storedFront.ok === false) {
-      return errorState(storedFront.message, {
-        aadhaarFront: storedFront.message,
-      });
+    // The two columns keep their old names, but they now simply hold the first
+    // and second file the applicant picked. A single-file card leaves the
+    // second one empty; neither side is required on its own.
+    const storedScans: string[] = [];
+    for (const [index, file] of selection.files.entries()) {
+      const side: AadhaarSide = index === 0 ? "front" : "back";
+      const stored = await storeAadhaarFile(file, side);
+      if (!stored.ok) {
+        return errorState(stored.message, { aadhaarScans: stored.message });
+      }
+      storedScans.push(stored.stored);
     }
 
     const joiningDate = parseInputDate(data.joiningDate);
@@ -135,8 +139,8 @@ export async function submitApplicationAction(
         guardianName: data.guardianName ?? null,
         guardianMobile: data.guardianMobile ?? null,
         aadhaarNumber: data.aadhaarNumber,
-        aadhaarFrontUrl: storedFront.ok ? storedFront.stored : null,
-        aadhaarBackUrl: null,
+        aadhaarFrontUrl: storedScans[0] ?? null,
+        aadhaarBackUrl: storedScans[1] ?? null,
         preparingFor: data.preparingFor,
         otherPreparation: null,
         desiredJoiningDate: joiningDate,

@@ -51,7 +51,7 @@ function AadhaarFile({ url, label }: { url: string | null; label: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className="group block"
-      aria-label={`Open ${label} scan`}
+      aria-label={`Open ${label}`}
     >
       {isPdf ? (
         <span className="block max-w-52 truncate rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground transition-colors group-hover:border-foreground/30 group-hover:text-foreground">
@@ -259,6 +259,10 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                         stored={application.aadhaarFrontUrl}
                         label={`Aadhaar scan — ${application.name}`}
                       />
+                      <AadhaarScanFile
+                        stored={application.aadhaarBackUrl}
+                        label="Second Aadhaar scan"
+                      />
                     </dd>
                   </div>
                   {application.preferredSeat && (
@@ -291,12 +295,6 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                     </div>
                   )}
                 </dl>
-
-                {application.aadhaarBackUrl && (
-                  <div className="flex flex-wrap gap-3">
-                    <AadhaarScanFile stored={application.aadhaarBackUrl} label="Back side" />
-                  </div>
-                )}
 
                 {application.notes && (
                   <div>

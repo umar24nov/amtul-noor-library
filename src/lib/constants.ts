@@ -205,6 +205,11 @@ export const APPLICATION_RATE_LIMIT = { perIpPerDay: 5, duplicateWindowDays: 30 
 export const AADHAAR_EXTENSIONS = ["jpg", "jpeg", "png", "pdf"] as const;
 export const AADHAAR_MAX_BYTES = 3 * 1024 * 1024;
 export const AADHAAR_MAX_MB = AADHAAR_MAX_BYTES / 1024 / 1024;
+/**
+ * One picker accepts either a single scan or two when the card is split across
+ * files. Two files at the size cap stay under the 12 MB Server Action limit.
+ */
+export const AADHAAR_MAX_FILES = 2;
 
 /**
  * The fixed topics on the public help & support form. "Something else" is

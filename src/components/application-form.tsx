@@ -26,7 +26,13 @@ import {
   serializeApplicationDraft,
   type ApplicationDraft,
 } from "@/lib/application-draft";
-import { AADHAAR_MAX_BYTES, AADHAAR_MAX_MB, LIBRARY_FEES, LIBRARY_RULES } from "@/lib/constants";
+import {
+  AADHAAR_MAX_BYTES,
+  AADHAAR_MAX_FILES,
+  AADHAAR_MAX_MB,
+  LIBRARY_FEES,
+  LIBRARY_RULES,
+} from "@/lib/constants";
 import { SEAT_LAYOUTS, type SeatLayoutKey } from "@/lib/seat-layouts";
 
 /** One decimal place is enough to tell a 2 MB photo from a 9 MB one. */
@@ -62,7 +68,7 @@ const FIELD_LABELS: Record<string, string> = {
   joiningDate: "Date of joining",
   seatId: "Seat",
   agreed: "Rules agreement",
-  aadhaarFront: "Aadhaar upload",
+  aadhaarScans: "Aadhaar upload",
 };
 
 export type SeatOption = {
@@ -109,7 +115,7 @@ export function ApplicationForm({
   const [draftRestored, setDraftRestored] = useState(false);
   const restoredRef = useRef(false);
   const [aadhaarNumber, setAadhaarNumber] = useState("");
-  const [aadhaarFileName, setAadhaarFileName] = useState("");
+  const [aadhaarFileNames, setAadhaarFileNames] = useState<string[]>([]);
   const [aadhaarFileError, setAadhaarFileError] = useState("");
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
@@ -165,8 +171,8 @@ export function ApplicationForm({
   function handleSubmit() {
     setSubmitAttempted(true);
     // React resets the file input when the action finishes. Do not leave the
-    // old file name on screen as if it were still attached.
-    setAadhaarFileName("");
+    // old file names on screen as if they were still attached.
+    setAadhaarFileNames([]);
   }
 
   useEffect(() => {
@@ -660,65 +666,76 @@ export function ApplicationForm({
           </div>
 
           <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-aadhaarFrontFile`}>
+            <Label htmlFor={`${id}-aadhaarScans`}>
               Upload Aadhaar <span className="text-destructive">*</span>
             </Label>
             <div
               className={cn(
-                "flex h-11 items-center gap-3 rounded-lg border border-input px-3 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
-                (state.fieldErrors?.aadhaarFront || aadhaarFileError) &&
+                "flex min-h-11 items-center gap-3 rounded-lg border border-input px-3 py-2 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+                (state.fieldErrors?.aadhaarScans || aadhaarFileError) &&
                   "border-destructive ring-3 ring-destructive/20",
               )}
             >
               <label
-                htmlFor={`${id}-aadhaarFrontFile`}
+                htmlFor={`${id}-aadhaarScans`}
                 className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
               >
                 <Upload className="size-3.5" aria-hidden="true" />
-                Choose file
+                Choose files
               </label>
-              <span className="truncate text-sm text-muted-foreground">
-                {aadhaarFileName || "No file chosen"}
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                {aadhaarFileNames.length > 0
+                  ? aadhaarFileNames.join(", ")
+                  : "No file chosen"}
               </span>
               <input
-                id={`${id}-aadhaarFrontFile`}
-                name="aadhaarFront"
+                id={`${id}-aadhaarScans`}
+                name="aadhaarScans"
                 type="file"
+                multiple
                 required
                 accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-                aria-invalid={Boolean(state.fieldErrors?.aadhaarFront || aadhaarFileError)}
+                aria-invalid={Boolean(state.fieldErrors?.aadhaarScans || aadhaarFileError)}
                 className="sr-only"
                 onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
-                  if (file && file.size > AADHAAR_MAX_BYTES) {
+                  const files = Array.from(event.target.files ?? []);
+                  if (files.length > AADHAAR_MAX_FILES) {
+                    // Clear the whole selection: a partial set would hide which
+                    // files the applicant meant to send.
+                    event.target.value = "";
+                    setAadhaarFileNames([]);
+                    const message = `Please select at most ${AADHAAR_MAX_FILES} files.`;
+                    setAadhaarFileError(message);
+                    toast.error(message);
+                    return;
+                  }
+                  const oversized = files.find((file) => file.size > AADHAAR_MAX_BYTES);
+                  if (oversized) {
                     // Vercel rejects a request body over ~4.5 MB with a bare 413
                     // before the app runs, which reaches the browser only as a
                     // generic error page. Catch the oversized photo here, while
-                    // there is still a real message to show, and drop it from the
-                    // input so it can never be uploaded.
+                    // there is still a real message to show, and drop the whole
+                    // selection so it can never be uploaded.
                     event.target.value = "";
-                    setAadhaarFileName("");
-                    setAadhaarFileError(
-                      `That file is ${fileSizeMb(file.size)} MB. Please choose one under ${AADHAAR_MAX_MB} MB.`,
-                    );
-                    toast.error(
-                      `That file is too large. Please choose one under ${AADHAAR_MAX_MB} MB.`,
-                    );
+                    setAadhaarFileNames([]);
+                    const message = `That file is ${fileSizeMb(oversized.size)} MB. Please choose files under ${AADHAAR_MAX_MB} MB.`;
+                    setAadhaarFileError(message);
+                    toast.error(message);
                     return;
                   }
-                  setAadhaarFileName(file?.name ?? "");
+                  setAadhaarFileNames(files.map((file) => file.name));
                   setAadhaarFileError("");
                 }}
               />
             </div>
-            <FieldError message={state.fieldErrors?.aadhaarFront ?? aadhaarFileError} />
+            <FieldError message={state.fieldErrors?.aadhaarScans ?? aadhaarFileError} />
             <p className="text-xs text-muted-foreground">
-              JPG, PNG or PDF, up to {AADHAAR_MAX_MB} MB. One attachment is enough; your
-              scan is only seen by the owner.
+              JPG, PNG or PDF, up to {AADHAAR_MAX_MB} MB each. Select one file, or two if
+              your card is in two parts. Your scan is only seen by the owner.
             </p>
-            {submitAttempted && state.status === "error" && !aadhaarFileName && (
+            {submitAttempted && state.status === "error" && aadhaarFileNames.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Your other details are saved. Browsers clear the file after a failed
+                Your other details are saved. Browsers clear the files after a failed
                 attempt, so please choose the Aadhaar scan again.
               </p>
             )}
