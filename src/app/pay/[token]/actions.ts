@@ -14,6 +14,7 @@ import {
   logMemberChange,
   MEMBER_AUDIT_ACTIONS,
 } from "@/lib/member-audit";
+import { ensureFeeDueNotification, writeMemberNotification } from "@/lib/member-notifications";
 import { memberCanUsePortal } from "@/lib/member-portal-access";
 import { createMemberLinkAccess } from "@/lib/member-link-auth";
 import {
@@ -151,6 +152,7 @@ export async function verifyMemberLinkCodeAction(
       maskedEmail: maskEmail(member.email),
     },
   });
+  await ensureFeeDueNotification(member.id);
   redirect(`/pay/${payToken}`);
 }
 
@@ -215,6 +217,12 @@ export async function updateMemberDetailsAction(
         { field: "guardianName", label: "Guardian name", old: member.guardianName, new: guardianName },
         { field: "guardianMobile", label: "Guardian mobile", old: member.guardianMobile, new: guardianMobile },
       ],
+    });
+    await writeMemberNotification(tx, member.id, {
+      kind: "DETAILS",
+      title: "Details updated",
+      body: "Your personal details were updated in the member portal. Contact the library if you did not make this change.",
+      suffix: "/settings",
     });
   });
 
@@ -332,6 +340,12 @@ export async function verifyMemberEmailChangeAction(
         maskedEmail: maskEmail(email),
       },
       changes: [{ field: "email", label: "Email", old: member.email, new: email }],
+    });
+    await writeMemberNotification(tx, member.id, {
+      kind: "SECURITY",
+      title: "Sign-in email changed",
+      body: `Your sign-in email is now ${maskEmail(email)}. Contact the library if you did not make this change.`,
+      suffix: "/settings",
     });
   });
 

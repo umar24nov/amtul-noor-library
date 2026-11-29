@@ -4,6 +4,7 @@ import { Eye, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { logMemberActivity, MEMBER_AUDIT_ACTIONS } from "@/lib/member-audit";
 import { destroyMemberLinkAccess } from "@/lib/member-link-auth";
+import { listMemberNotifications } from "@/lib/member-notifications";
 import { MemberLinkGate } from "./member-link-gate";
 import { requirePortalMemberAccess } from "./portal-data";
 import { PortalNav } from "./portal-nav";
@@ -25,7 +26,7 @@ export function PortalGate({ payToken, email }: { payToken: string; email: strin
  * The private-area frame. Each page checks access before rendering this shell,
  * so a blocked visitor never receives member content in the RSC payload.
  */
-export function PortalShell({
+export async function PortalShell({
   token,
   member,
   staffAllowed,
@@ -52,12 +53,15 @@ export function PortalShell({
     redirect("/member");
   }
 
+  const notifications = await listMemberNotifications(member.id);
+
   return (
     <PayLayout>
       <PortalNav
         token={token}
         memberId={member.memberId}
         staffAllowed={staffAllowed}
+        notifications={notifications}
         signOutAction={staffAllowed ? undefined : signOutAction}
       />
 

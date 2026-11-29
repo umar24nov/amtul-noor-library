@@ -18,6 +18,10 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
+import {
+  MemberNotificationsBell,
+  type NotificationItem,
+} from "@/components/member-notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Sheet,
@@ -188,16 +192,22 @@ export function PortalNav({
   token,
   memberId,
   staffAllowed,
+  notifications,
   signOutAction,
 }: {
   token: string;
   memberId: string;
   staffAllowed: boolean;
+  notifications: NotificationItem[];
   signOutAction?: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const base = `/pay/${token}`;
   const homeHref = `${base}/details`;
+
+  const bell = (
+    <MemberNotificationsBell token={token} initialItems={notifications} readOnly={staffAllowed} />
+  );
 
   const sidebar = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -219,6 +229,7 @@ export function PortalNav({
             </span>
           </span>
         </Link>
+        {bell}
         <ThemeToggle className="size-9 shrink-0" />
       </div>
 
@@ -274,6 +285,8 @@ export function PortalNav({
             </span>
           </span>
         </Link>
+
+        {bell}
 
         <ThemeToggle className="size-9 shrink-0" />
 

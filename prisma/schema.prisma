@@ -138,6 +138,7 @@ model Member {
   applications   Application[]
   auditLogs      MemberAuditLog[]
   reminderSends  ReminderSent[]
+  notifications  MemberNotification[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -460,4 +461,26 @@ model ReminderSent {
 
   @@unique([memberId, month])
   @@index([month])
+}
+
+/// A message shown in a member's notification bell. Written for real events
+/// (receipt generated, fee due, seat or fee changed) and never for sign-ins,
+/// so the bell stays useful instead of noisy.
+model MemberNotification {
+  id        Int       @id @default(autoincrement())
+  memberId  Int
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// Stable vocabulary used by the bell to pick an icon and colour.
+  kind      String
+  title     String
+  body      String
+  /// Portal-relative destination, built with the member's own pay link.
+  href      String?
+  /// Repeated notices for the same event replace one another instead of piling up.
+  dedupeKey String?  @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([memberId, createdAt])
+  @@index([memberId, readAt])
 }

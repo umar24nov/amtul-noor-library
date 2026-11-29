@@ -9,6 +9,7 @@ import {
 import { maskEmail } from "@/lib/email-mask";
 import { getClientIp } from "@/lib/login-rate-limit";
 import { logMemberActivity, MEMBER_AUDIT_ACTIONS } from "@/lib/member-audit";
+import { ensureFeeDueNotification } from "@/lib/member-notifications";
 import { memberPortalCredentialsMatch } from "@/lib/member-portal-access";
 import { createMemberLinkAccess } from "@/lib/member-link-auth";
 import {
@@ -176,6 +177,7 @@ export async function verifyMemberPortalCodeAction(
       maskedEmail: maskEmail(savedEmail),
     },
   });
+  await ensureFeeDueNotification(member.id);
 
   redirect(`/pay/${savedPayToken}/details`);
 }

@@ -6,7 +6,7 @@ import { safeSectionPath } from "@/lib/safe-next";
 import { getSession } from "@/lib/auth";
 import { maskEmail } from "@/lib/email-mask";
 import { actionPermission, canViewPayments } from "@/lib/permissions";
-import { parseInputDate, monthKeyFromInputDate } from "@/lib/format";
+import { formatINR, parseInputDate, monthKeyFromInputDate } from "@/lib/format";
 import { nextPaymentId, newReceiptToken, bumpPaymentId } from "@/lib/ids";
 import { prisma } from "@/lib/prisma";
 import { getMonthlyFee, memberFeesByMemberId, setMonthlyFee } from "@/lib/settings";
@@ -30,6 +30,10 @@ import {
   MEMBER_AUDIT_ACTIONS,
   type MemberAuditChange,
 } from "@/lib/member-audit";
+import {
+  notifyReceiptReady,
+  writeMemberNotification,
+} from "@/lib/member-notifications";
 
 function revalidateAll() {
   revalidatePath("/dashboard");
@@ -148,6 +152,7 @@ export async function recordPaymentAction(
         summary: `Payment recorded for ${month} (₹${data.amount})`,
         metadata: { month, amount: String(data.amount), paymentMode: data.paymentMode, status: data.status },
       });
+      if (data.status === "PAID") await notifyReceiptReady(prisma, data.memberId, [month]);
     } else {
       const payment = await prisma.payment.create({
         data: {
@@ -168,6 +173,7 @@ export async function recordPaymentAction(
         summary: `Payment recorded for ${month} (₹${data.amount})`,
         metadata: { paymentId: payment.paymentId, month, amount: String(data.amount), paymentMode: data.paymentMode, status: data.status },
       });
+      if (data.status === "PAID") await notifyReceiptReady(prisma, data.memberId, [month]);
     }
 
     revalidateAll();
@@ -240,6 +246,9 @@ export async function updatePaymentAction(
       changes,
       metadata: { paymentId: id, oldMemberId: existing.memberId, newMemberId: parsed.data.memberId },
     });
+    if (parsed.data.status === "PAID") {
+      await notifyReceiptReady(prisma, parsed.data.memberId, [newMonth]);
+    }
     // The previous owner loses the record, so their history needs its own event.
     if (existing.memberId !== parsed.data.memberId) {
       await logMemberChange(prisma, {
@@ -412,6 +421,12 @@ export async function updateFeeAction(
         { field: "monthlyFee", label: "Monthly fee", old: previousFee, new: parsed.data.fee },
       ],
       metadata: { channel: "Settings", scope: "standard" },
+    });
+    await writeMemberNotification(prisma, member.id, {
+      kind: "FEE",
+      title: "Monthly fee updated",
+      body: `Your monthly fee is now ${formatINR(parsed.data.fee)}. Unpaid months have been updated to the new amount.`,
+      suffix: "/payments",
     });
   }
 

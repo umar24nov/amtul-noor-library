@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { errorState, prismaErrorMessage, successState, type ActionState } from "@/lib/action-result";
 import { actionPermission } from "@/lib/permissions";
-import { normalizeSeatNumber } from "@/lib/format";
+import { formatINR, normalizeSeatNumber } from "@/lib/format";
 import { monthlyFeeForSeat, seatHasLocker } from "@/lib/constants";
 import { syncPendingAmounts } from "@/lib/membership";
 import { memberFeeKey } from "@/lib/settings";
 import { logMemberChange, MEMBER_AUDIT_ACTIONS } from "@/lib/member-audit";
+import { writeMemberNotification } from "@/lib/member-notifications";
 import { prisma } from "@/lib/prisma";
 import {
   assignSeatSchema,
@@ -98,6 +99,12 @@ export async function assignSeatAction(
         summary: `Seat assigned — monthly fee set to ₹${fee}${seatHasLocker(seat.seatNumber) ? " (locker seat)" : ""}`,
         metadata: { seatId, hasLocker: seatHasLocker(seat.seatNumber), fee },
       });
+      await writeMemberNotification(tx, memberId, {
+        kind: "SEAT",
+        title: "Seat assigned",
+        body: `Seat ${normalizeSeatNumber(seat.seatNumber)} has been assigned to you. Your monthly fee is ${formatINR(fee)}.`,
+        suffix: "/details",
+      });
     });
 
     revalidateSeats();
@@ -146,6 +153,12 @@ export async function releaseSeatAction(
             },
           ],
           metadata: { channel: "Seats" },
+        });
+        await writeMemberNotification(tx, occupant.id, {
+          kind: "SEAT",
+          title: "Seat released",
+          body: `Seat ${normalizeSeatNumber(seat.seatNumber)} has been released. Contact the library if you think this is a mistake.`,
+          suffix: "/details",
         });
       }
     });

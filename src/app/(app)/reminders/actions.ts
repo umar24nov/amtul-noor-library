@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { errorState, type ActionState } from "@/lib/action-result";
+import { ensureFeeDueNotification } from "@/lib/member-notifications";
 import { actionPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -36,6 +37,9 @@ export async function recordReminderSentAction(
       create: { memberId, month, count: 1, lastSentAt: now },
       update: { count: { increment: 1 }, lastSentAt: now },
     });
+
+    // The same reminder also lands in the member's own bell when they sign in.
+    await ensureFeeDueNotification(memberId, month);
 
     // The count is also read on the server, so a later page load shows it too.
     revalidatePath("/reminders");

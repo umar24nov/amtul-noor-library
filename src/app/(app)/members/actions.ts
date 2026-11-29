@@ -6,7 +6,7 @@ import { errorState, prismaErrorMessage, successState, type ActionState } from "
 import { logActivity } from "@/lib/activity";
 import { getSession } from "@/lib/auth";
 import { actionPermission, canAny } from "@/lib/permissions";
-import { monthKeyFromInputDate, parseInputDate } from "@/lib/format";
+import { formatINR, monthKeyFromInputDate, parseInputDate } from "@/lib/format";
 import { nextMemberId, nextPaymentId, newPayToken, newReceiptToken } from "@/lib/ids";
 import {
   markGapMonthsNotApplicable,
@@ -32,6 +32,7 @@ import {
   seatHasLocker as lockerForSeatNumber,
 } from "@/lib/constants";
 import { logMemberChange, MEMBER_AUDIT_ACTIONS, type MemberAuditChange } from "@/lib/member-audit";
+import { notifyReceiptReady, writeMemberNotification } from "@/lib/member-notifications";
 
 function revalidateAll() {
   revalidatePath("/dashboard");
@@ -284,6 +285,7 @@ export async function updateMemberAction(
       getMemberFee(existing.id),
     ]);
     let newSeatHasLocker = false;
+    let newSeatNumber = "";
     let finalFee = standardFee;
 
     if (seatId) {
@@ -309,6 +311,7 @@ export async function updateMemberAction(
         }
       }
       newSeatHasLocker = lockerForSeatNumber(seat.seatNumber);
+      newSeatNumber = seat.seatNumber;
     }
 
     await prisma.$transaction(async (tx) => {
@@ -387,6 +390,17 @@ export async function updateMemberAction(
         } else if (seatId && oldSeatId !== seatId) {
           await tx.seat.update({ where: { id: seatId }, data: { status: "OCCUPIED" } });
         }
+
+        if (oldSeatId !== seatId) {
+          await writeMemberNotification(tx, existing.id, {
+            kind: "SEAT",
+            title: seatId ? "Seat updated" : "Seat released",
+            body: seatId
+              ? `Your seat is now ${newSeatNumber}. Check My details for the latest information.`
+              : "Your seat has been released. Contact the library if you think this is a mistake.",
+            suffix: "/details",
+          });
+        }
       }
 
       if (fee !== standardFee) {
@@ -413,6 +427,12 @@ export async function updateMemberAction(
             },
           ],
           metadata: { fee, hasLocker: newSeatHasLocker, feeFollowsSeat },
+        });
+        await writeMemberNotification(tx, existing.id, {
+          kind: "FEE",
+          title: "Monthly fee changed",
+          body: `Your monthly fee is now ${formatINR(fee)}. Unpaid months have been updated to the new amount.`,
+          suffix: "/payments",
         });
       }
 
@@ -459,6 +479,15 @@ export async function updateMemberAction(
           action: MEMBER_AUDIT_ACTIONS.MEMBER_UPDATED,
           summary: `Updated ${changes.map((c) => c.label.toLowerCase()).join(", ")}`,
           changes,
+        });
+      }
+
+      if (changes.length > 0) {
+        await writeMemberNotification(tx, existing.id, {
+          kind: "DETAILS",
+          title: "Details updated by the library",
+          body: "The library updated your membership details. Check My details for the latest information.",
+          suffix: "/details",
         });
       }
 
@@ -670,6 +699,7 @@ export async function applyThreePlusOneOfferAction(formData: FormData): Promise<
           startMonth,
         },
       });
+      await notifyReceiptReady(tx, memberPk, recorded.months);
     });
 
     if (!offerSummary) return errorState("Could not apply the offer.");
