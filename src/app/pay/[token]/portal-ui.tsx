@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, ShieldCheck, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
@@ -225,21 +224,31 @@ export function PortalHero({
 }) {
   return (
     <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#E6DCC8] bg-[#F6F1E7] shadow-[0_20px_60px_-32px_rgba(16,43,70,0.45)] dark:border-[#17324D] dark:bg-[#06182B] dark:shadow-[0_24px_65px_-30px_rgba(0,0,0,0.85)]">
-      <Image
-        src="/images/member-details-light.png"
-        alt=""
-        fill
-        priority
-        sizes="(min-width: 1024px) 1120px, 100vw"
-        className="object-cover object-center dark:hidden"
-      />
-      <Image
-        src="/images/member-details-dark.png"
-        alt=""
-        fill
-        priority
-        sizes="(min-width: 1024px) 1120px, 100vw"
-        className="hidden object-cover dark:block"
+      <picture className="dark:hidden">
+        <source media="(min-width: 640px)" srcSet="/images/member-details-light-laptop.png" />
+        <img
+          src="/images/member-details-light-phone.png"
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-center"
+        />
+      </picture>
+      <picture className="hidden dark:block">
+        <source media="(min-width: 640px)" srcSet="/images/member-details-dark-laptop.png" />
+        <img
+          src="/images/member-details-dark-phone.png"
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-center"
+        />
+      </picture>
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-[#F6F1E7]/15 via-transparent to-[#F6F1E7]/30 dark:from-[#06182B]/25 dark:via-transparent dark:to-[#06182B]/45"
+        aria-hidden="true"
       />
       <div
         className="absolute right-8 top-8 hidden size-24 rounded-full border border-[#C79A4A]/30 sm:block"
@@ -250,7 +259,7 @@ export function PortalHero({
         aria-hidden="true"
       />
 
-      <div className="relative flex min-h-[20rem] flex-col justify-between gap-8 p-5 sm:min-h-[22rem] sm:p-8 lg:p-10">
+      <div className="relative flex min-h-[24rem] flex-col justify-between gap-6 p-5 sm:min-h-[23rem] sm:gap-8 sm:p-8 lg:min-h-[24rem] lg:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#DCE6DE] bg-white/95 px-3 py-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#102B46] shadow-sm dark:border-[#24445F] dark:bg-[#0B233A]/95 dark:text-[#E2E8F0]">
             <span className="relative flex size-2 shrink-0" aria-hidden="true">
