@@ -133,7 +133,7 @@ function ActivityDetails({ row }: { row: MemberActivityRow }) {
             </div>
             <div className="rounded-xl border border-border bg-muted/30 p-3">
               <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Actor
+                Performed by
               </dt>
               <dd className="mt-1 break-words text-sm font-medium">{row.actorName || "—"}</dd>
             </div>
@@ -256,6 +256,7 @@ export function MemberActivityTable({
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   <th className="px-4 py-3">Member</th>
+                  <th className="px-4 py-3">Performed by</th>
                   <th className="px-4 py-3">When</th>
                   <th className="px-4 py-3">IP</th>
                   <th className="px-4 py-3">Device</th>
@@ -289,6 +290,11 @@ export function MemberActivityTable({
                           </span>
                         </span>
                       </div>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-muted-foreground">
+                      <span className="block max-w-[14rem] truncate" title={row.actorName || undefined}>
+                        {row.actorName || "—"}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-muted-foreground tabular-nums">
                       <time dateTime={row.createdAt.toISOString()}>
@@ -342,11 +348,17 @@ export function MemberActivityTable({
                       </span>
                       <span>
                         <span className="block font-semibold uppercase tracking-wider text-muted-foreground">
+                          Performed by
+                        </span>
+                        <span className="mt-0.5 block break-words">{row.actorName || "—"}</span>
+                      </span>
+                      <span>
+                        <span className="block font-semibold uppercase tracking-wider text-muted-foreground">
                           IP
                         </span>
                         <span className="mt-0.5 block break-all font-mono">{row.ip || "—"}</span>
                       </span>
-                      <span className="col-span-2">
+                      <span>
                         <span className="block font-semibold uppercase tracking-wider text-muted-foreground">
                           Device
                         </span>
