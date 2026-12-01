@@ -19,14 +19,6 @@ export function SearchInput({
   className?: string;
 }) {
   const formRef = useRef<HTMLFormElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const submitSoon = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      formRef.current?.requestSubmit();
-    }, 400);
-  };
 
   const field = (
     <div className="relative flex-1">
@@ -41,7 +33,6 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={placeholder}
         className="h-11 pl-8"
-        onChange={submitSoon}
         ref={(el) => {
           formRef.current = el?.closest("form") ?? null;
         }}
