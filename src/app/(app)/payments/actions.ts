@@ -199,6 +199,7 @@ export async function updatePaymentAction(
     amount: formData.get("amount"),
     paymentMode: formData.get("paymentMode"),
     paymentDate: formData.get("paymentDate"),
+    month: formData.get("month"),
     status: formData.get("status"),
     remarks: formData.get("remarks"),
   });
@@ -215,7 +216,9 @@ export async function updatePaymentAction(
     if (!existing) return errorState("Payment not found.");
 
     const paymentDate = parseInputDate(parsed.data.paymentDate);
-    const newMonth = monthKeyFromInputDate(parsed.data.paymentDate);
+    // Use the explicitly selected month if provided; otherwise fall back to
+    // deriving the month from the payment date.
+    const newMonth = parsed.data.month ?? monthKeyFromInputDate(parsed.data.paymentDate);
 
     await prisma.payment.update({
       where: { id },

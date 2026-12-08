@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { IDLE_STATE, type ActionState } from "@/lib/action-result";
-import { formatINR, todayInputValue } from "@/lib/format";
+import { formatINR, formatMonth, monthKeyFromInputDate, todayInputValue } from "@/lib/format";
 import { paymentModeLabels, paymentStatusLabels } from "@/lib/constants";
 import type { PaymentMode, PaymentStatus } from "@/generated/prisma/enums";
 
@@ -28,6 +28,7 @@ export type PaymentFormDefaults = {
   amount?: string;
   paymentMode?: PaymentMode;
   paymentDate?: string;
+  month?: string;
   status?: PaymentStatus;
   remarks?: string;
 };
@@ -156,6 +157,24 @@ function MemberPicker({
   );
 }
 
+function buildMonthOptions(extra?: string): Array<{ value: string; label: string }> {
+  const now = new Date();
+  const options: Array<{ value: string; label: string }> = [];
+  // Show 24 months back and 2 months ahead so admins can record old dues or advance payments.
+  for (let i = 24; i >= -2; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const value = `${y}-${m}`;
+    options.push({ value, label: formatMonth(value) });
+  }
+  // Ensure an existing/selected month outside the range is still selectable.
+  if (extra && !options.some((o) => o.value === extra)) {
+    options.push({ value: extra, label: formatMonth(extra) });
+  }
+  return options.reverse(); // newest first
+}
+
 export function PaymentForm({
   action,
   members,
@@ -180,6 +199,10 @@ export function PaymentForm({
   const [status, setStatus] = useState<PaymentStatus>(defaults?.status ?? "PAID");
   const [amount, setAmount] = useState(defaults?.amount ?? String(defaultFee));
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(defaults?.paymentMode ?? "ONLINE");
+  const initialDate = defaults?.paymentDate ?? todayInputValue();
+  const [paymentDate, setPaymentDate] = useState(initialDate);
+  const [month, setMonth] = useState(defaults?.month ?? monthKeyFromInputDate(initialDate));
+  const monthOptions = useMemo(() => buildMonthOptions(defaults?.month), [defaults?.month]);
 
   useEffect(() => {
     if (state.status === "success" && state.message) {
@@ -221,20 +244,52 @@ export function PaymentForm({
             id={`${defaults?.recordId ?? "new"}-date`}
             name="paymentDate"
             type="date"
-            defaultValue={defaults?.paymentDate ?? todayInputValue()}
+            value={paymentDate}
+            onChange={(event) => {
+              const nextDate = event.target.value;
+              setPaymentDate(nextDate);
+              // Keep month in sync with the date by default; admin can still override it.
+              if (/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) {
+                setMonth(monthKeyFromInputDate(nextDate));
+              }
+            }}
             required
             className="h-11"
             aria-invalid={Boolean(state.fieldErrors?.paymentDate)}
           />
           <p className="text-xs text-muted-foreground">
-            Month is derived from the payment date.
+            The actual date money was received.
           </p>
           <FieldError message={state.fieldErrors?.paymentDate} />
         </div>
 
         <div className="grid gap-1.5">
+          <Label htmlFor={`${defaults?.recordId ?? "new"}-month`}>
+            Payment month <span className="text-destructive">*</span>
+          </Label>
+          <select
+            id={`${defaults?.recordId ?? "new"}-month`}
+            name="month"
+            value={month}
+            onChange={(event) => setMonth(event.target.value)}
+            className={FIELD_CLASS}
+            aria-invalid={Boolean(state.fieldErrors?.month)}
+          >
+            {monthOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            The month this payment counts for. Pick a different month if needed.
+          </p>
+          <FieldError message={state.fieldErrors?.month} />
+        </div>
+
+        <div className="grid gap-1.5">
           <Label htmlFor={`${defaults?.recordId ?? "new"}-amount`}>
-            Amount (₹) <span className="text-destructive">*</span>
+            Amount (?) <span className="text-destructive">*</span>
           </Label>
           <Input
             id={`${defaults?.recordId ?? "new"}-amount`}
@@ -271,9 +326,9 @@ export function PaymentForm({
             }}
             className={FIELD_CLASS}
           >
-            {(Object.keys(paymentModeLabels) as PaymentMode[]).map((mode) => (
-              <option key={mode} value={mode}>
-                {paymentModeLabels[mode]}
+            {(Object.keys(paymentModeLabels) as PaymentMode[]).map((value) => (
+              <option key={value} value={value}>
+                {paymentModeLabels[value]}
               </option>
             ))}
           </select>

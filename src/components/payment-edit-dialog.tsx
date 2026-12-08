@@ -58,6 +58,7 @@ export function PaymentEditDialog({
             amount: payment.amount,
             paymentMode: payment.paymentMode,
             paymentDate: toInputDate(payment.paymentDate),
+            month: payment.month,
             status: payment.status,
             remarks: payment.remarks ?? undefined,
           }}
