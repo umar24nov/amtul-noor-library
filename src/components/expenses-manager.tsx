@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -49,10 +49,12 @@ function ExpenseForm({
   action,
   defaults,
   submitLabel,
+  onSuccess,
 }: {
   action: (prev: unknown, formData: FormData) => Promise<unknown>;
   defaults?: Partial<Expense>;
   submitLabel: string;
+  onSuccess?: () => void;
 }) {
   const [state, formAction] = useActionState(action, IDLE_STATE as unknown);
   const s = state as {
@@ -60,6 +62,16 @@ function ExpenseForm({
     message?: string;
     fieldErrors?: Record<string, string>;
   };
+
+  const handled = useRef(false);
+  useEffect(() => {
+    if (s.status === "success" && !handled.current) {
+      handled.current = true;
+      toast.success(s.message ?? "Saved.");
+      onSuccess?.();
+    }
+    if (s.status !== "success") handled.current = false;
+  }, [s.status, s.message, onSuccess]);
 
   return (
     <form
@@ -70,9 +82,6 @@ function ExpenseForm({
 
       {s.status === "error" && s.message ? (
         <p className="text-sm text-destructive">{s.message}</p>
-      ) : null}
-      {s.status === "success" ? (
-        <div className="rounded-md bg-green-50 p-3 text-sm text-green-700">Entry updated successfully.</div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -161,11 +170,14 @@ export function ExpensesManager({ expenses, canEdit }: { expenses: Expense[]; ca
                 <DialogTitle className="text-lg">Add Expense</DialogTitle>
                 <DialogDescription>Record a new expense entry</DialogDescription>
               </DialogHeader>
-          <ExpenseForm
-            action={createExpenseAction as unknown as (prev: unknown, formData: FormData) => Promise<unknown>}
-            defaults={{ date: new Date() } as Partial<Expense>}
-            submitLabel="Save expense"
-          />
+          {addOpen ? (
+            <ExpenseForm
+              action={createExpenseAction as unknown as (prev: unknown, formData: FormData) => Promise<unknown>}
+              defaults={{ date: new Date() } as Partial<Expense>}
+              submitLabel="Save expense"
+              onSuccess={() => setAddOpen(false)}
+            />
+          ) : null}
             </DialogContent>
           </Dialog>
         </div>
@@ -217,11 +229,12 @@ export function ExpensesManager({ expenses, canEdit }: { expenses: Expense[]; ca
             <DialogDescription>{edit?.expenseId ? String(edit.expenseId).replace(/^EXP/, "") : ""}</DialogDescription>
           </DialogHeader>
           {edit ? (
-          <ExpenseForm
-            action={updateExpenseAction as unknown as (prev: unknown, formData: FormData) => Promise<unknown>}
-            defaults={edit}
-            submitLabel="Save changes"
-          />
+            <ExpenseForm
+              action={updateExpenseAction as unknown as (prev: unknown, formData: FormData) => Promise<unknown>}
+              defaults={edit}
+              submitLabel="Save changes"
+              onSuccess={() => setEdit(null)}
+            />
           ) : null}
         </DialogContent>
       </Dialog>
