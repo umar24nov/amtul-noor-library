@@ -96,10 +96,9 @@ export async function recordPaymentAction(
   }
 
   const data = parsed.data;
-  // The fee runs by the member's joining day, so the month is read from the
-  // payment date rather than picked separately: paying on 8 October settles
-  // October.
-  const month = monthKeyFromInputDate(data.paymentDate);
+  // Use the explicitly selected month if provided; otherwise fall back to
+  // deriving the month from the payment date (paying on 8 October settles October).
+  const month = data.month ?? monthKeyFromInputDate(data.paymentDate);
 
   try {
     const member = await prisma.member.findUnique({

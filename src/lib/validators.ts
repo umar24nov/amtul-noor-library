@@ -131,6 +131,7 @@ export const paymentFormSchema = z.object({
     .max(100000, "Amount looks too large"),
   paymentMode: z.enum(["CASH", "ONLINE", "OFFER"], { message: "Select a payment mode" }),
   paymentDate: dateInputSchema,
+  month: monthKeySchema.optional(),
   status: z.enum(["PAID", "PENDING", "WAIVED", "NOT_APPLICABLE", "ON_HOLD"], {
     message: "Select a status",
   }),

@@ -2,6 +2,14 @@
 
 import { Landmark, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatMonth } from "@/lib/format";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogClose,
@@ -28,6 +36,16 @@ export function PayFeesButton({
   month: string;
   bank: { accountHolder: string; accountNumber: string; ifsc: string };
 }) {
+  // Build the list of the last 12 months (YYYY-MM) including the current month.
+  const now = new Date();
+  const months: Array<{ value: string; label: string }> = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    months.push({ value: `${y}-${m}`, label: formatMonth(`${y}-${m}`) });
+  }
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -50,6 +68,25 @@ export function PayFeesButton({
         </DialogHeader>
 
         <dl className="grid gap-3 rounded-xl border border-border bg-muted/50 p-4 text-sm text-foreground">
+          <div className="min-w-0">
+            <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Month
+            </dt>
+            <dd className="mt-1 break-words font-medium">
+              <Select defaultValue={month}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {months.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </dd>
+          </div>
           <div className="min-w-0">
             <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               Account holder
