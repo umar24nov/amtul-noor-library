@@ -50,7 +50,7 @@ export default async function MemberPaymentsPage({
             {!summary.feeIsZero && summary.bankConfigured && (
               <PayFeesButton
                 amount={formatINR(summary.dueAmount)}
-                month={formatMonth(summary.dueMonth)}
+                month={summary.dueMonth}
                 bank={summary.bank}
               />
             )}
