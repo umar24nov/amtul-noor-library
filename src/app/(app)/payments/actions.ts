@@ -87,6 +87,7 @@ export async function recordPaymentAction(
     amount: formData.get("amount"),
     paymentMode: formData.get("paymentMode"),
     paymentDate: formData.get("paymentDate"),
+    month: formData.get("month"),
     status: formData.get("status"),
     remarks: formData.get("remarks"),
   });
